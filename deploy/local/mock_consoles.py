@@ -27,7 +27,7 @@ class Handler(BaseHTTPRequestHandler):
 
     do_GET = do_HEAD = _answer  # noqa: N815 - names fixed by BaseHTTPRequestHandler
 
-    def log_message(self, *args) -> None:
+    def log_message(self, *_args) -> None:
         return
 
 

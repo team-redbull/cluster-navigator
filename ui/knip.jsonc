@@ -1,0 +1,5 @@
+{
+  "$schema": "./node_modules/knip/schema-jsonc.json",
+  // api.ts mirrors views.py: a type nested in another one in the same module is used, not dead.
+  "ignoreExportsUsedInFile": { "interface": true, "type": true }
+}
