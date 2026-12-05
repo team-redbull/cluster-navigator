@@ -1,0 +1,46 @@
+# Settings for the unused-code checks only. Dependencies stay in the
+# requirements files, which the images install. CI runs these checks in the
+# `test` job (.github/workflows/build.yml); README, "Development without
+# Docker", has the same commands.
+
+[tool.vulture]
+# deploy/local's seed plays the collector with its code, so it counts as a caller.
+paths = ["navigator", "tests", "../deploy/local"]
+ignore_decorators = [
+    # FastAPI routes: the app and its /api/v1 router call them.
+    "@api.*",
+    "@app.*",
+    # pydantic runs validators itself.
+    "@field_validator",
+]
+ignore_names = [
+    # pydantic reads a model's configuration itself.
+    "model_config",
+    # Report fields (models/report.py): the collector fills them in, the server
+    # stores the whole report.
+    "epg_name", "dhcp", "schema_version", "collector_version", "collected_at",
+    # Response fields (server/views.py): serialised to JSON and read by the UI
+    # (ui/src/api.ts) and by API callers.
+    "last_seen", "label", "mono", "kind", "columns", "tags",
+    "mces", "versions", "total", "types", "login_mode",
+    # A setting pydantic-settings reads from DEV_USERS; the code reads it by name
+    # (json_setting("dev_users")).
+    "dev_users",
+    # The server's entry point: uvicorn calls it (Dockerfile CMD, README).
+    "app_factory",
+    # http.server calls these on the local stack's mock handlers (deploy/local).
+    "do_GET", "do_HEAD", "log_message",
+]
+
+[tool.ruff.lint]
+# Only unused imports and unused local variables: no other ruff rules run here.
+select = ["F401", "F841"]
+
+[tool.deptry]
+# requirements-server.txt includes requirements-collector.txt.
+requirements_files = ["requirements-server.txt"]
+requirements_files_dev = ["requirements-dev.txt"]
+
+[tool.deptry.per_rule_ignores]
+# uvicorn runs the server (Dockerfile CMD); no module imports it.
+DEP002 = ["uvicorn"]

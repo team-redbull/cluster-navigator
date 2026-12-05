@@ -47,7 +47,6 @@ def _kv(definition: SectionDef, items: list[KeyValue]) -> Section | None:
 
 
 def _overview(d: SectionDef, c: MergedCluster, now: datetime) -> Section | None:
-    report = c.report
     status = {
         ClusterStatus.AVAILABLE: "Available",
         ClusterStatus.DOWN: "Down: the console does not answer",

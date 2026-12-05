@@ -720,6 +720,8 @@ Stop it with `docker compose down`.
 cd backend
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest
+# Unused code, imports and dependencies, as CI checks them (pyproject.toml)
+.venv/bin/vulture && .venv/bin/ruff check . ../deploy/local && .venv/bin/deptry .
 
 # Run the server (keeps data in memory unless MONGO_URI is set)
 INGEST_TOKEN=dev AUTH_PROVIDER=dev ADMIN_GROUPS='["ocp-admins"]' COOKIE_SECURE=false \
@@ -728,7 +730,13 @@ INGEST_TOKEN=dev AUTH_PROVIDER=dev ADMIN_GROUPS='["ocp-admins"]' COOKIE_SECURE=f
 
 # UI with hot reload, proxying /api to localhost:8100
 cd ui && npm install && npm run dev      # http://localhost:4100
+npm run knip                             # unused files, exports and dependencies (knip.jsonc), as CI checks them
 ```
+
+CI fails on an unused function, import, variable, export, file or
+dependency. Delete it. Code that only a framework reaches (a route, a
+pydantic field, an entry point) goes in `[tool.vulture]` in
+[backend/pyproject.toml](backend/pyproject.toml), with the reason.
 
 To try the collector against a real cluster without sending anything, run it
 in a pod with the collector's ServiceAccount and `DRY_RUN=true`. It prints the
@@ -809,8 +817,8 @@ marked optional are unset by default and not listed there:
 
 On the redbull platform this is automatic
 ([.github/workflows/build.yml](.github/workflows/build.yml)). Every push runs
-the tests, then builds both images to `ghcr.io/team-redbull/`. A red test
-stops the build. On `main`, the new tags are written into the
+the tests and the unused-code checks, then builds both images to
+`ghcr.io/team-redbull/`. A red test or check stops the build. On `main`, the new tags are written into the
 `cluster-navigator` and `cluster-navigator-collector` charts in
 [redbull-platform](https://github.com/team-redbull/redbull-platform)
 (`gitops/charts/`), where Argo CD picks them up.
