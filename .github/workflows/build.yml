@@ -15,7 +15,7 @@ permissions:
   packages: write
 
 jobs:
-  # A red test never becomes an image, and so never reaches redbull-platform's main.
+  # A red test or check never becomes an image, and so never reaches redbull-platform's main.
   test:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -33,9 +33,29 @@ jobs:
           cache-dependency-path: backend/requirements*.txt
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      # Unused code, imports and dependencies. Settings: backend/pyproject.toml.
+      - run: vulture
+      - run: ruff check . ../deploy/local
+      - run: deptry .
+
+  # Unused files, exports and dependencies in the UI (ui/knip.jsonc). The server
+  # image bundles the UI, so this gates the builds as `test` does.
+  ui:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4
+      # The runner's own Node: knip needs 20.19 or later.
+      - run: npm ci --no-audit --no-fund
+      - run: npm run knip
 
   build-server:
-    needs: [test]
+    needs: [test, ui]
     uses: team-redbull/.github/.github/workflows/ghcr-build-push.yml@main
     with:
       image-name: cluster-navigator

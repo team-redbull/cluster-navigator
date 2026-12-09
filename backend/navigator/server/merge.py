@@ -40,8 +40,6 @@ class MergedCluster:
     card: ClusterCard
     report: ClusterReport
     received_at: datetime
-    # What this cluster's MCE says about it, when it is a hosted cluster.
-    hosted_ref: HostedClusterRef | None = None
     # On an MCE: which of the clusters it hosts have a collector reporting.
     hosted_reporting: frozenset[str] = frozenset()
 
@@ -130,7 +128,6 @@ def merge(
                 ),
                 report=report,
                 received_at=stored.received_at,
-                hosted_ref=ref,
                 hosted_reporting=frozenset(
                     ref.name.lower() for ref in report.hosted_clusters if ref.name.lower() in reporting
                 ),

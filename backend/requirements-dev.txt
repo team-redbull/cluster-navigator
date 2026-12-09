@@ -1,2 +1,7 @@
 -r requirements-server.txt
 pytest==8.4.1
+# Unused code and dependencies (pyproject.toml). Pinned exactly: a new
+# version can find more with no change here.
+vulture==2.16
+ruff==0.17.6
+deptry==0.25.1
